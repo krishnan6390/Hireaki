@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hireaki — Pricing & Billing Model v3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap');
+  :root {
+    --mint:#00E676; --navy:#0D1B2A; --navy2:#162234; --navy3:#1e2f44;
+    --text:#e8edf3; --text-dim:#8fa3bb; --border:rgba(255,255,255,0.08);
+    --red:#ff5252; --green:#00E676; --orange:#ff9800;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--navy);color:var(--text);font-family:'Inter',sans-serif;font-size:13px;line-height:1.5;padding:20px;}
+  .header{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+  .logo-mark{width:34px;height:34px;background:var(--mint);clip-path:polygon(50% 0%,85% 15%,100% 50%,85% 85%,50% 100%,15% 85%,0% 50%,15% 15%);}
+  .logo-text{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;}
+  .logo-text span{color:var(--mint);}
+  .logo-sub{font-size:10px;letter-spacing:2px;color:var(--text-dim);font-weight:600;}
+  .badge{background:var(--mint);color:var(--navy);font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:1px;margin-left:8px;}
+  .header-meta{margin-left:auto;text-align:right;color:var(--text-dim);font-size:11px;}
+  .section{background:var(--navy2);border:1px solid var(--border);border-radius:10px;margin-bottom:18px;overflow:hidden;}
+  .section-header{background:var(--navy3);padding:9px 16px;font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--mint);text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .section-body{padding:14px;}
+  .grid{display:grid;gap:10px;}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  .field{display:flex;flex-direction:column;gap:3px;}
+  .field label{font-size:10px;color:var(--text-dim);font-weight:600;letter-spacing:.4px;}
+  .cell-input{background:#fffde7;color:#1a1a00;border:1.5px solid #f0c040;border-radius:5px;padding:5px 8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;width:100%;}
+  .cell-input:focus{outline:none;border-color:#f0a000;box-shadow:0 0 0 3px rgba(240,192,64,.25);}
+  .cell-computed{background:rgba(30,130,255,.1);color:#7ec8ff;border:1px solid rgba(30,130,255,.25);border-radius:5px;padding:5px 8px;font-size:13px;font-weight:600;min-height:30px;display:block;}
+  .legend{display:flex;gap:16px;margin-bottom:12px;font-size:11px;}
+  .legend-item{display:flex;align-items:center;gap:5px;}
+  .ld{width:12px;height:12px;border-radius:3px;}
+  .ld.in{background:#fffde7;border:1.5px solid #f0c040;}
+  .ld.comp{background:rgba(30,130,255,.2);border:1px solid rgba(30,130,255,.4);}
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  th{background:var(--navy3);color:var(--text-dim);font-weight:600;font-size:10px;letter-spacing:.8px;text-transform:uppercase;padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);}
+  td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,255,255,.02);}
+  .tr{text-align:right;font-variant-numeric:tabular-nums;}
+  .td-m{color:var(--mint);font-weight:600;}
+  .td-dim{color:var(--text-dim);}
+  .tag{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px;}
+  .tag-base{background:rgba(0,230,118,.15);color:var(--mint);}
+  .tag-addon{background:rgba(255,152,0,.15);color:var(--orange);}
+  .tag-prem{background:rgba(200,100,255,.15);color:#c864ff;}
+  .bill-total{background:var(--mint);color:var(--navy);border-radius:8px;padding:14px 18px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .bt-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.7;}
+  .bt-amount{font-family:'Montserrat',sans-serif;font-size:24px;font-weight:800;}
+  .bt-sub{font-size:13px;font-weight:600;opacity:.8;}
+  .s-ok{color:var(--green);font-weight:700;}
+  .s-warn{color:var(--orange);font-weight:700;}
+  .s-over{color:var(--red);font-weight:700;}
+  .m-hi{color:var(--green);}
+  .m-lo{color:var(--red);}
+  .sv-pos{color:var(--green);font-weight:600;}
+  .sv-neg{color:var(--red);font-weight:600;}
+  .divider{height:1px;background:var(--border);margin:12px 0;}
+  /* Cost-Plus Section */
+  .cp-section{background:#1a0f00;border:1px solid rgba(255,152,0,.3);border-radius:10px;margin-bottom:18px;overflow:hidden;}
+  .cp-header{background:#331a00;padding:9px 16px;font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--orange);text-transform:uppercase;border-bottom:1px solid rgba(255,152,0,.2);}
+  .cp-body{padding:14px;}
+  .alert{border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:12px;}
+  .alert-red{background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.3);color:#ff8a80;}
+  .alert-orange{background:rgba(255,152,0,.1);border:1px solid rgba(255,152,0,.3);color:#ffcc80;}
+  .alert-green{background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.3);color:#69f0ae;}
+  .alert-blue{background:rgba(30,130,255,.1);border:1px solid rgba(30,130,255,.3);color:#82b1ff;}
+  .alert strong{font-weight:700;}
+  /* Seniority bar */
+  .mix-bar-wrap{height:8px;border-radius:4px;overflow:hidden;display:flex;margin:6px 0;}
+  .mix-seg{height:100%;transition:width .3s;}
+  /* Two-column layout for S4+S5 */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-mark"></div>
+  <div>
+    <div class="logo-text">Hire<span>aki</span> <span class="badge">v3</span></div>
+    <div class="logo-sub">Agentic Hiring · Pricing & Billing Model</div>
+  </div>
+  <div class="header-meta">
+    Updated: June 2026<br>
+    Seniority-weighted resume volumes added
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="ld in"></div> Editable Input</div>
+  <div class="legend-item"><div class="ld comp"></div> Computed Value</div>
+</div>
+
+<!-- S1: MASTER ASSUMPTIONS -->
+<div class="section">
+  <div class="section-header">§1 — Master Assumptions</div>
+  <div class="section-body">
+    <div class="grid g3" style="margin-bottom:12px">
+      <div class="field"><label>USD → INR Rate</label><input class="cell-input" id="usdInr" type="number" value="95" oninput="recalc()"></div>
+      <div class="field"><label>Tokens per Credit</label><input class="cell-input" id="tokenPerCredit" type="number" value="250" oninput="recalc()"></div>
+      <div class="field"><label>Smart Intake Filter %</label><input class="cell-input" id="filterPct" type="number" value="0.85" step="0.01" oninput="recalc()"></div>
+      <div class="field"><label>Avg Interviews / Role</label><input class="cell-input" id="avgInterviews" type="number" value="8" oninput="recalc()"></div>
+      <div class="field"><label>Sourcing % of Resumes</label><input class="cell-input" id="sourcingPct" type="number" value="0.05" step="0.01" oninput="recalc()"></div>
+      <div class="field"><label>Avg Resumes/Role (weighted auto)</label><span class="cell-computed" id="avgResDisplay">—</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid g4" style="margin-bottom:12px">
+      <div class="field"><label>GPT-5.1 Input ($/1M tokens)</label><input class="cell-input" id="gpt51in" type="number" value="1.25" step="0.01" oninput="recalc()"></div>
+      <div class="field"><label>GPT-5.1 Output ($/1M tokens)</label><input class="cell-input" id="gpt51out" type="number" value="10" step="0.01" oninput="recalc()"></div>
+      <div class="field"><label>GPT-5.5 Input ($/1M tokens)</label><input class="cell-input" id="gpt55in" type="number" value="5" step="0.01" oninput="recalc()"></div>
+      <div class="field"><label>GPT-5.5 Output ($/1M tokens)</label><input class="cell-input" id="gpt55out" type="number" value="30" step="0.01" oninput="recalc()"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid g3">
+      <div class="field"><label>Starter Monthly Fee ($)</label><input class="cell-input" id="starterFee" type="number" value="499" oninput="recalc()"></div>
+      <div class="field"><label>Growth Monthly Fee ($)</label><input class="cell-input" id="growthFee" type="number" value="599" oninput="recalc()"></div>
+      <div class="field"><label>Scale Monthly Fee ($)</label><input class="cell-input" id="scaleFee" type="number" value="799" oninput="recalc()"></div>
+      <div class="field"><label>Base Credits (all tiers)</label><input class="cell-input" id="baseCredits" type="number" value="5000" oninput="recalc()"></div>
+      <div class="field"><label>Starter/Growth Bundle (credits)</label><input class="cell-input" id="sgBundle" type="number" value="10000" oninput="recalc()"></div>
+      <div class="field"><label>Scale Bundle (credits)</label><input class="cell-input" id="scBundle" type="number" value="15000" oninput="recalc()"></div>
+      <div class="field"><label>Starter/Growth Bundle Price ($)</label><input class="cell-input" id="sgBundleUsd" type="number" value="100" oninput="recalc()"></div>
+      <div class="field"><label>Scale Bundle Price ($)</label><input class="cell-input" id="scBundleUsd" type="number" value="150" oninput="recalc()"></div>
+      <div class="field"><label>Extra Agent Fee ($/agent/mo)</label><input class="cell-input" id="extraAgentFee" type="number" value="100" oninput="recalc()"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SENIORITY MIX — new section -->
+<div class="section">
+  <div class="section-header">§1b — Seniority Resume Volumes &amp; Hiring Mix (market data: FMCG + IT Unicorn)</div>
+  <div class="section-body">
+    <div class="grid g4" style="margin-bottom:14px">
+      <div class="field"><label>Fresher (0–2 yrs) Resumes/Role</label><input class="cell-input" id="resFresh" type="number" value="1000" oninput="recalc()"></div>
+      <div class="field"><label>Mid (3–5 yrs) Resumes/Role</label><input class="cell-input" id="resMid" type="number" value="500" oninput="recalc()"></div>
+      <div class="field"><label>Senior (5–8 yrs) Resumes/Role</label><input class="cell-input" id="resSen" type="number" value="300" oninput="recalc()"></div>
+      <div class="field"><label>Leadership (10+ yrs) Resumes/Role</label><input class="cell-input" id="resLead" type="number" value="50" oninput="recalc()"></div>
+    </div>
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;font-weight:600">Hiring Mix (% of roles) — must total 100%</div>
+    <div class="grid g4" style="margin-bottom:10px">
+      <div class="field"><label>% Fresher Roles</label><input class="cell-input" id="mixFresh" type="number" value="40" oninput="recalc()"></div>
+      <div class="field"><label>% Mid Roles</label><input class="cell-input" id="mixMid" type="number" value="35" oninput="recalc()"></div>
+      <div class="field"><label>% Senior Roles</label><input class="cell-input" id="mixSen" type="number" value="20" oninput="recalc()"></div>
+      <div class="field"><label>% Leadership Roles</label><input class="cell-input" id="mixLead" type="number" value="5" oninput="recalc()"></div>
+    </div>
+    <div class="mix-bar-wrap" id="mixBar">
+      <div class="mix-seg" style="background:#00E676" id="barFresh"></div>
+      <div class="mix-seg" style="background:#00b8d4" id="barMid"></div>
+      <div class="mix-seg" style="background:#ff9800" id="barSen"></div>
+      <div class="mix-seg" style="background:#c864ff" id="barLead"></div>
+    </div>
+    <div class="grid g4">
+      <div class="field"><label>Mix % Total (must = 100%)</label><span class="cell-computed" id="mixTotal">—</span></div>
+      <div class="field"><label>Weighted Avg Resumes/Role</label><span class="cell-computed" id="weightedAvg">—</span></div>
+      <div class="field"><label>vs Flat 2,000 Assumption</label><span class="cell-computed" id="vsFlat">—</span></div>
+      <div class="field"><label>Credit Overstatement (old vs new)</label><span class="cell-computed" id="crOverstate">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- S2: AGENT CATALOGUE -->
+<div class="section">
+  <div class="section-header">§2 — Agent Catalogue</div>
+  <div class="section-body" style="padding:0">
+    <table><thead><tr><th>Agent</th><th>Type</th><th>Model</th><th class="tr">In Tokens</th><th class="tr">Out Tokens</th><th class="tr">Credits/Action</th><th class="tr">AI Cost/Action ($)</th></tr></thead>
+    <tbody id="agentBody"></tbody></table>
+  </div>
+</div>
+
+<!-- S3: TIER REFERENCE -->
+<div class="section">
+  <div class="section-header">§3 — Tier Reference</div>
+  <div class="section-body" style="padding:0">
+    <table><thead><tr><th>Tier</th><th class="tr">Agents</th><th class="tr">Max Roles</th><th class="tr">Base Credits</th><th class="tr">Bundle (cr)</th><th class="tr">Bundle ($)</th><th class="tr">Base Fee ($)</th><th class="tr">Base Fee (₹)</th></tr></thead>
+    <tbody id="tierBody"></tbody></table>
+  </div>
+</div>
+
+<!-- S4 + S5 -->
+<div class="two-col">
+  <div class="section">
+    <div class="section-header">§4 — Funnel Assumptions</div>
+    <div class="section-body">
+      <div class="grid g2">
+        <div class="field"><label>Engagement Rate</label><input class="cell-input" id="engagePct" type="number" value="0.30" step="0.01" oninput="recalc()"></div>
+        <div class="field"><label>Scheduling Rate</label><input class="cell-input" id="schedPct" type="number" value="0.40" step="0.01" oninput="recalc()"></div>
+        <div class="field"><label>AI Recruiter Rate</label><input class="cell-input" id="recruiterPct" type="number" value="1.0" step="0.01" oninput="recalc()"></div>
+        <div class="field"><label>Live Assessment Rate</label><input class="cell-input" id="assessPct" type="number" value="0.25" step="0.01" oninput="recalc()"></div>
+        <div class="field"><label>Offer Rate</label><input class="cell-input" id="offerPct" type="number" value="0.33" step="0.01" oninput="recalc()"></div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header">§5 — Billing Inputs</div>
+    <div class="section-body">
+      <div class="grid g2">
+        <div class="field"><label>Tier</label>
+          <select class="cell-input" id="billingTier" onchange="recalc()">
+            <option value="1">1 — Starter</option>
+            <option value="2" selected>2 — Growth</option>
+            <option value="3">3 — Scale</option>
+          </select>
+        </div>
+        <div class="field"><label>New Roles This Month</label><input class="cell-input" id="newRoles" type="number" value="3" oninput="recalc()"></div>
+        <div class="field"><label>Ongoing Roles</label><input class="cell-input" id="ongoingRoles" type="number" value="2" oninput="recalc()"></div>
+        <div class="field"><label>Agents Activated</label><span class="cell-computed" id="agentsActivated">—</span></div>
+        <div class="field"><label>Role Cap Status</label><span class="cell-computed" id="roleCapStatus">—</span></div>
+        <div class="field"><label>Agent Cap Status</label><span class="cell-computed" id="agentCapStatus">—</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S6: CREDIT FUNNEL -->
+<div class="section">
+  <div class="section-header">§6 — Credit Consumption Funnel</div>
+  <div class="section-body" style="padding:0">
+    <table><thead><tr><th>Agent</th><th class="tr">Vol (New)</th><th class="tr">Vol (Ongoing)</th><th class="tr">Total Vol</th><th class="tr">Credits/Action</th><th class="tr">Credits Used</th></tr></thead>
+    <tbody id="funnelBody"></tbody>
+    <tfoot>
+      <tr style="background:rgba(0,230,118,.07)"><td colspan="4" style="padding:8px 10px;font-weight:700;color:var(--mint)">TOTAL CREDITS</td><td></td><td class="tr" style="color:var(--mint);font-weight:800;font-size:15px" id="totalCredits">—</td></tr>
+      <tr><td colspan="4" style="padding:7px 10px;color:var(--text-dim)">Estimated Hires (reference)</td><td></td><td class="tr" id="estHires">—</td></tr>
+    </tfoot></table>
+  </div>
+</div>
+
+<!-- S7: MONTHLY BILL -->
+<div class="section">
+  <div class="section-header">§7 — Monthly Bill</div>
+  <div class="section-body">
+    <div class="grid g4">
+      <div class="field"><label>Base Fee ($)</label><span class="cell-computed" id="billBase">—</span></div>
+      <div class="field"><label>Extra Agents Fee ($)</label><span class="cell-computed" id="billExtra">—</span></div>
+      <div class="field"><label>Bundles Needed</label><span class="cell-computed" id="bundlesNeeded">—</span></div>
+      <div class="field"><label>Bundle Cost ($)</label><span class="cell-computed" id="billBundles">—</span></div>
+    </div>
+    <div class="bill-total">
+      <div><div class="bt-label">Monthly Total (USD)</div><div class="bt-amount" id="billTotalUsd">—</div></div>
+      <div><div class="bt-label">Monthly Total (INR)</div><div class="bt-amount" id="billTotalInr">—</div></div>
+      <div><div class="bt-label">Annual (10 mo, USD)</div><div class="bt-sub" id="billAnnualUsd">—</div></div>
+      <div><div class="bt-label">Annual (10 mo, INR)</div><div class="bt-sub" id="billAnnualInr">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- S8: MARGIN ANALYSIS -->
+<div class="section">
+  <div class="section-header">§8 — Margin Analysis</div>
+  <div class="section-body">
+    <div class="grid g4">
+      <div class="field"><label>Monthly Revenue ($)</label><span class="cell-computed" id="margRevenue">—</span></div>
+      <div class="field"><label>AI Cost ($)</label><span class="cell-computed" id="margAiCost">—</span></div>
+      <div class="field"><label>Gross Profit ($)</label><span class="cell-computed" id="margGrossProfit">—</span></div>
+      <div class="field"><label>Gross Margin %</label><span class="cell-computed" id="margGrossMargin">—</span></div>
+    </div>
+    <div style="margin-top:10px"><div class="field"><label>Cost Per Hire (₹)</label><span class="cell-computed" id="margCph">—</span></div></div>
+  </div>
+</div>
+
+<!-- S9: SCENARIO COMPARISON -->
+<div class="section">
+  <div class="section-header">§9 — Scenario Comparison</div>
+  <div class="section-body" style="padding:0">
+    <table><thead><tr><th>Profile</th><th>Tier</th><th class="tr">New</th><th class="tr">Ongoing</th><th class="tr">Agents</th><th class="tr">Est Credits</th><th class="tr">Monthly ($)</th><th class="tr">Monthly (₹)</th><th class="tr">Annual (₹)</th><th class="tr">CPH (₹)</th><th class="tr">Recruiter (₹)</th><th class="tr">Saving vs Agency (₹)</th></tr></thead>
+    <tbody id="scenarioBody"></tbody></table>
+  </div>
+</div>
+
+<!-- S10: COST-PLUS ANALYSIS — NEW -->
+<div class="cp-section">
+  <div class="cp-header">§10 — Cost-Plus Pricing Analysis (customer meeting insight — June 2026)</div>
+  <div class="cp-body">
+    <div class="alert alert-orange" style="margin-bottom:12px">
+      <strong>Customer signal:</strong> FMCG HR Head + IT Unicorn Recruiter suggested cost-plus pricing at 200% markup (list) → 100% markup (sell) — the "Jio Model." Analysis below shows why this is a trial signal, not a pricing architecture change.
+    </div>
+
+    <div style="font-size:11px;font-weight:700;color:var(--orange);margin-bottom:8px;letter-spacing:1px;text-transform:uppercase">10A — AI Cost per Role by Seniority</div>
+    <table>
+      <thead><tr><th>Seniority Band</th><th class="tr">Resumes/Role</th><th class="tr">AI Cost/Role (USD)</th><th class="tr">AI Cost/Role (₹)</th></tr></thead>
+      <tbody id="cpCostBody"></tbody>
+    </table>
+
+    <div style="font-size:11px;font-weight:700;color:var(--orange);margin:14px 0 8px;letter-spacing:1px;text-transform:uppercase">10B — Cost-Plus Pricing Ladder vs Current Subscription</div>
+    <table>
+      <thead><tr><th>Seniority</th><th class="tr">AI Cost ($)</th><th class="tr">200% List ($)</th><th class="tr">200% List (₹)</th><th class="tr">100% Sell ($)</th><th class="tr">100% Sell (₹)</th><th class="tr">Sub/Role ($)*</th><th class="tr">Sub Markup</th></tr></thead>
+      <tbody id="cpLadderBody"></tbody>
+    </table>
+    <div style="font-size:10px;color:var(--text-dim);margin-top:6px">*Sub/Role = Growth tier base fee ÷ max concurrent roles (8). Markup multiple = current sub pricing ÷ AI cost.</div>
+
+    <div style="font-size:11px;font-weight:700;color:var(--orange);margin:14px 0 8px;letter-spacing:1px;text-transform:uppercase">10C — Strategic Verdict</div>
+    <div class="alert alert-red" style="margin-bottom:8px">
+      <strong>DO NOT pivot to cost-plus SaaS.</strong> Pure cost-plus on AI tokens → <span id="cpRevSummary">—</span>/month at Growth tier vs current $599. Unprofitable at any scale without Jio-scale VC subsidy.
+    </div>
+    <div class="alert alert-orange" style="margin-bottom:8px">
+      <strong>What they actually signalled:</strong> Trial reluctance and price sensitivity for an unproven product. Solve with a per-role pilot model (pay-per-role Month 1, convert to subscription Month 2), not a pricing architecture change.
+    </div>
+    <div class="alert alert-blue" style="margin-bottom:8px">
+      <strong>Critical model correction — seniority mix:</strong> Weighted avg resumes/role = <span id="cpWeightedNote">—</span>, not 2,000. Your scenario credit figures were <span id="cpOverstate">—</span>× overstated. All billing and margin estimates have been rebaselined.
+    </div>
+    <div class="alert alert-green">
+      <strong>3 moves to operationalise this insight:</strong><br>
+      1. Per-role pilot at 100% markup for Month 1 — no subscription commitment, pay-as-you-go.<br>
+      2. Credit model already IS cost-plus: freshers burn ~3× more credits than seniors. The pricing is implicitly seniority-weighted.<br>
+      3. Show CPH vs agency at first demo — ₹5–15k/hire (Hireaki) vs ₹50k (agency). That's the real framing.
+    </div>
+  </div>
+</div>
+
+<!-- OPEN ITEMS -->
+<div class="section">
+  <div class="section-header">§ Open Items</div>
+  <div class="section-body">
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+      <div>🔴 <strong>Credit rollover:</strong> expire month-end vs carry forward — <em>Owner: Sriram</em></div>
+      <div>🔴 <strong>Engagement billing unit:</strong> per-candidate (4cr) vs per-message (1cr) — <em>Owner: Sriram</em></div>
+      <div>🔴 <strong>Role cap enforcement:</strong> hard block vs soft nudge to upgrade — <em>Owner: Sriram</em></div>
+      <div>🟡 <strong>AI Recruiter token calibration:</strong> run 5–10 Azure test sessions — <em>Owner: Naseem</em></div>
+      <div>🟡 <strong>Funnel conversion rates:</strong> revisit after 30 days live — <em>Owner: Naseem</em></div>
+      <div>🟡 <strong>Smart Intake Filter %:</strong> validate vs real production data — <em>Owner: Naseem</em></div>
+      <div>🟢 <strong>NEW: Seniority mix validation</strong> — confirm 40/35/20/5 split reflects target customer profile (FMCG vs Pharma may differ) — <em>Owner: Vishakh</em></div>
+      <div>🟢 <strong>NEW: Per-role pilot pricing</strong> — define Month 1 cost-plus rate and conversion trigger — <em>Owner: Vishakh</em></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const AGENTS=[
+  {name:'Job Creation',type:'base',model:'GPT-5.1',inTok:500,outTok:1000,cr:6},
+  {name:'Source Agent',type:'base',model:'GPT-5.1',inTok:800,outTok:200,cr:4},
+  {name:'Resume Processing',type:'base',model:'GPT-5.1',inTok:1500,outTok:600,cr:8},
+  {name:'Resume Ranking',type:'base',model:'GPT-5.1',inTok:2000,outTok:150,cr:8},
+  {name:'Engagement Agent',type:'addon',model:'GPT-5.1',inTok:600,outTok:400,cr:4},
+  {name:'Interview Scheduling',type:'addon',model:'GPT-5.1',inTok:800,outTok:200,cr:4},
+  {name:'AI Recruiter',type:'prem',model:'GPT-5.5',inTok:3000,outTok:800,cr:15},
+  {name:'Live Assessment',type:'prem',model:'GPT-5.5',inTok:2500,outTok:1000,cr:14},
+];
+const TIERS=[
+  {name:'Starter',agents:4,maxRoles:3,tier:1},
+  {name:'Growth',agents:5,maxRoles:8,tier:2},
+  {name:'Scale',agents:7,maxRoles:20,tier:3},
+];
+const SCENARIOS=[
+  {profile:'Micro Startup',tier:1,newR:2,ongoing:1,agents:4,recruiterInr:48000},
+  {profile:'Small SMB',tier:2,newR:4,ongoing:2,agents:5,recruiterInr:75000},
+  {profile:'Mid SMB — FMCG/Pharma',tier:3,newR:8,ongoing:4,agents:7,recruiterInr:150000},
+  {profile:'Active Mid-Market',tier:3,newR:12,ongoing:8,agents:7,recruiterInr:290000},
+  {profile:'Enterprise / GCC',tier:3,newR:20,ongoing:15,agents:8,recruiterInr:550000},
+];
+const SEN_BANDS=['Fresher (0–2 yrs)','Mid (3–5 yrs)','Senior (5–8 yrs)','Leadership (10+)'];
+
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function fmt(n,d=0){return n.toLocaleString('en-IN',{maximumFractionDigits:d});}
+function fInr(n){return '₹'+fmt(Math.round(n));}
+function fUsd(n){return '$'+fmt(n,2);}
+
+function agentCost(a,i1,o1,i5,o5){
+  return a.model==='GPT-5.1'
+    ?(a.inTok/1e6)*i1+(a.outTok/1e6)*o1
+    :(a.inTok/1e6)*i5+(a.outTok/1e6)*o5;
+}
+
+function calcFunnel(newR,ongoingR,filterP,avgRes,srcP,engP,schedP,recP,assessP){
+  const pass=1-filterP;
+  return [
+    {a:AGENTS[0],volN:newR,volO:0},
+    {a:AGENTS[1],volN:Math.round(srcP*avgRes*newR),volO:Math.round(srcP*avgRes*ongoingR)},
+    {a:AGENTS[2],volN:Math.round(pass*avgRes*newR),volO:0},
+    {a:AGENTS[3],volN:Math.round(pass*avgRes*newR),volO:0},
+    {a:AGENTS[4],volN:Math.round(engP*pass*avgRes*newR),volO:Math.round(engP*pass*avgRes*ongoingR)},
+    {a:AGENTS[5],volN:Math.round(schedP*engP*pass*avgRes*newR),volO:Math.round(schedP*engP*pass*avgRes*ongoingR)},
+    {a:AGENTS[6],volN:Math.round(recP*schedP*engP*pass*avgRes*newR),volO:Math.round(recP*schedP*engP*pass*avgRes*ongoingR)},
+    {a:AGENTS[7],volN:Math.round(assessP*recP*schedP*engP*pass*avgRes*newR),volO:Math.round(assessP*recP*schedP*engP*pass*avgRes*ongoingR)},
+  ];
+}
+
+function totalCr(rows){let t=0;rows.forEach(r=>t+=(r.volN+r.volO)*r.a.cr);return t;}
+
+function calcBill(cr,tierIdx,activatedAgents){
+  const fees=[v('starterFee'),v('growthFee'),v('scaleFee')];
+  const baseFee=fees[tierIdx]||0;
+  const bSize=tierIdx===2?v('scBundle'):v('sgBundle');
+  const bPrice=tierIdx===2?v('scBundleUsd'):v('sgBundleUsd');
+  const baseCr=v('baseCredits');
+  const extraAgents=Math.max(0,activatedAgents-TIERS[tierIdx].agents);
+  const extraFee=extraAgents*v('extraAgentFee');
+  const bundles=Math.max(0,Math.ceil((cr-baseCr)/bSize));
+  const total=baseFee+extraFee+bundles*bPrice;
+  return{baseFee,extraFee,bundles,bundleTotal:bundles*bPrice,total,totalInr:total*v('usdInr')};
+}
+
+function calcAiCostPerRole(resumes,filterP,srcP,engP,schedP,recP,assessP,i1,o1,i5,o5){
+  const pass=1-filterP;
+  return agentCost(AGENTS[0],i1,o1,i5,o5)*1
+    +agentCost(AGENTS[1],i1,o1,i5,o5)*Math.round(resumes*srcP)
+    +agentCost(AGENTS[2],i1,o1,i5,o5)*Math.round(resumes*pass)
+    +agentCost(AGENTS[3],i1,o1,i5,o5)*Math.round(resumes*pass)
+    +agentCost(AGENTS[4],i1,o1,i5,o5)*Math.round(resumes*pass*engP)
+    +agentCost(AGENTS[5],i1,o1,i5,o5)*Math.round(resumes*pass*engP*schedP)
+    +agentCost(AGENTS[6],i1,o1,i5,o5)*Math.round(resumes*pass*engP*schedP*recP)
+    +agentCost(AGENTS[7],i1,o1,i5,o5)*Math.round(resumes*pass*engP*schedP*recP*assessP);
+}
+
+function recalc(){
+  const usdInr=v('usdInr');
+  const filterP=v('filterPct');
+  const srcP=v('sourcingPct');
+  const engP=v('engagePct');
+  const schedP=v('schedPct');
+  const recP=v('recruiterPct');
+  const assessP=v('assessPct');
+  const offerP=v('offerPct');
+  const i1=v('gpt51in'),o1=v('gpt51out'),i5=v('gpt55in'),o5=v('gpt55out');
+
+  // Seniority mix
+  const resFresh=v('resFresh'),resMid=v('resMid'),resSen=v('resSen'),resLead=v('resLead');
+  const mF=v('mixFresh'),mM=v('mixMid'),mS=v('mixSen'),mL=v('mixLead');
+  const mixSum=mF+mM+mS+mL;
+  const wtAvg=mixSum>0?Math.round((mF*resFresh+mM*resMid+mS*resSen+mL*resLead)/mixSum):0;
+  const avgRes=wtAvg;
+
+  const mixTotalEl=document.getElementById('mixTotal');
+  mixTotalEl.textContent=fmt(mixSum)+'%';
+  mixTotalEl.className='cell-computed '+(Math.abs(mixSum-100)<0.5?'s-ok':'s-over');
+  document.getElementById('weightedAvg').textContent=fmt(wtAvg)+' resumes/role';
+  document.getElementById('avgResDisplay').textContent=fmt(wtAvg);
+  const vsFlat=2000/Math.max(1,wtAvg);
+  document.getElementById('vsFlat').textContent=vsFlat.toFixed(2)+'× lower than flat 2,000';
+  document.getElementById('crOverstate').textContent=vsFlat.toFixed(1)+'× overstatement (old vs new)';
+
+  // Mix bar
+  if(mixSum>0){
+    document.getElementById('barFresh').style.width=(mF/mixSum*100)+'%';
+    document.getElementById('barMid').style.width=(mM/mixSum*100)+'%';
+    document.getElementById('barSen').style.width=(mS/mixSum*100)+'%';
+    document.getElementById('barLead').style.width=(mL/mixSum*100)+'%';
+  }
+
+  // S2: Agent table
+  const tb2=document.getElementById('agentBody');tb2.innerHTML='';
+  AGENTS.forEach(a=>{
+    const c=agentCost(a,i1,o1,i5,o5);
+    const tc=a.type==='base'?'tag-base':a.type==='addon'?'tag-addon':'tag-prem';
+    tb2.innerHTML+=`<tr><td>${a.name}</td><td><span class="tag ${tc}">${a.type.toUpperCase()}</span></td><td class="td-dim">${a.model}</td><td class="tr">${fmt(a.inTok)}</td><td class="tr">${fmt(a.outTok)}</td><td class="tr td-m">${a.cr}</td><td class="tr">$${c.toFixed(6)}</td></tr>`;
+  });
+
+  // S3: Tier table
+  const fees=[v('starterFee'),v('growthFee'),v('scaleFee')];
+  const tb3=document.getElementById('tierBody');tb3.innerHTML='';
+  TIERS.forEach((t,i)=>{
+    const bS=i===2?v('scBundle'):v('sgBundle');
+    const bP=i===2?v('scBundleUsd'):v('sgBundleUsd');
+    tb3.innerHTML+=`<tr><td class="td-m" style="font-weight:700">${t.name}</td><td class="tr">${t.agents}</td><td class="tr">${t.maxRoles}</td><td class="tr">${fmt(v('baseCredits'))}</td><td class="tr">${fmt(bS)}</td><td class="tr">$${fmt(bP)}</td><td class="tr">$${fmt(fees[i])}</td><td class="tr">${fInr(fees[i]*usdInr)}</td></tr>`;
+  });
+
+  // S5: Billing
+  const tierIdx=parseInt(document.getElementById('billingTier').value)-1;
+  const tDef=TIERS[tierIdx];
+  const newR=v('newRoles'),ongoingR=v('ongoingRoles');
+  const actAgents=tDef.agents;
+  document.getElementById('agentsActivated').textContent=actAgents;
+  const roleOver=(newR+ongoingR)>tDef.maxRoles;
+  const rEl=document.getElementById('roleCapStatus');
+  rEl.textContent=roleOver?`⚠ ${newR+ongoingR}/${tDef.maxRoles} — Over limit`:`✓ ${newR+ongoingR}/${tDef.maxRoles}`;
+  rEl.className='cell-computed '+(roleOver?'s-over':'s-ok');
+  const agEl=document.getElementById('agentCapStatus');
+  agEl.textContent=`✓ ${actAgents} included`;agEl.className='cell-computed s-ok';
+
+  // S6: Funnel
+  const rows=calcFunnel(newR,ongoingR,filterP,avgRes,srcP,engP,schedP,recP,assessP);
+  const tb6=document.getElementById('funnelBody');tb6.innerHTML='';
+  let tcr=0;
+  rows.forEach(r=>{const cu=(r.volN+r.volO)*r.a.cr;tcr+=cu;
+    tb6.innerHTML+=`<tr><td>${r.a.name}</td><td class="tr">${fmt(r.volN)}</td><td class="tr">${fmt(r.volO)}</td><td class="tr">${fmt(r.volN+r.volO)}</td><td class="tr td-m">${r.a.cr}</td><td class="tr" style="font-weight:600">${fmt(cu)}</td></tr>`;
+  });
+  document.getElementById('totalCredits').textContent=fmt(tcr);
+  const pass=1-filterP;
+  const hires=Math.round(offerP*assessP*recP*schedP*engP*pass*avgRes*(newR+ongoingR));
+  document.getElementById('estHires').textContent=fmt(hires);
+
+  // S7: Bill
+  const bill=calcBill(tcr,tierIdx,actAgents);
+  document.getElementById('billBase').textContent='$'+fmt(bill.baseFee);
+  document.getElementById('billExtra').textContent='$'+fmt(bill.extraFee);
+  document.getElementById('bundlesNeeded').textContent=fmt(bill.bundles);
+  document.getElementById('billBundles').textContent='$'+fmt(bill.bundleTotal);
+  document.getElementById('billTotalUsd').textContent='$'+fmt(bill.total,0);
+  document.getElementById('billTotalInr').textContent=fInr(bill.totalInr);
+  document.getElementById('billAnnualUsd').textContent='$'+fmt(bill.total*10,0);
+  document.getElementById('billAnnualInr').textContent=fInr(bill.totalInr*10);
+
+  // S8: Margin
+  let aiCost=0;
+  rows.forEach(r=>aiCost+=(r.volN+r.volO)*agentCost(r.a,i1,o1,i5,o5));
+  const gp=bill.total-aiCost;
+  const margin=bill.total>0?(gp/bill.total)*100:0;
+  const cph=hires>0?bill.totalInr/hires:0;
+  document.getElementById('margRevenue').textContent='$'+fmt(bill.total,2);
+  document.getElementById('margAiCost').textContent='$'+fmt(aiCost,2);
+  document.getElementById('margGrossProfit').textContent='$'+fmt(gp,2);
+  const mgEl=document.getElementById('margGrossMargin');
+  mgEl.textContent=fmt(margin,1)+'%';mgEl.className='cell-computed '+(margin>=85?'m-hi':'m-lo');
+  document.getElementById('margCph').textContent=fInr(cph);
+
+  // S9: Scenarios
+  const tb9=document.getElementById('scenarioBody');tb9.innerHTML='';
+  const sFees=[v('starterFee'),v('growthFee'),v('scaleFee')];
+  SCENARIOS.forEach(sc=>{
+    const ti=sc.tier-1;
+    const scRows=calcFunnel(sc.newR,sc.ongoing,filterP,avgRes,srcP,engP,schedP,recP,assessP);
+    const scCr=totalCr(scRows);
+    const scBill=calcBill(scCr,ti,sc.agents);
+    const scH=Math.round(offerP*assessP*recP*schedP*engP*pass*avgRes*(sc.newR+sc.ongoing));
+    const scCph=scH>0?scBill.totalInr/scH:0;
+    const sav=sc.recruiterInr-scBill.totalInr;
+    const sc2=sav>=0?'sv-pos':'sv-neg';
+    tb9.innerHTML+=`<tr><td style="font-weight:600">${sc.profile}</td><td class="td-m">${TIERS[ti].name}</td><td class="tr">${sc.newR}</td><td class="tr">${sc.ongoing}</td><td class="tr">${sc.agents}</td><td class="tr">${fmt(scCr)}</td><td class="tr">$${fmt(scBill.total,0)}</td><td class="tr">${fInr(scBill.totalInr)}</td><td class="tr">${fInr(scBill.totalInr*10)}</td><td class="tr">${fInr(scCph)}</td><td class="tr">${fInr(sc.recruiterInr)}</td><td class="tr ${sc2}">${sav>=0?'+':''}${fInr(sav)}</td></tr>`;
+  });
+
+  // S10: Cost-plus analysis
+  const senResumes=[resFresh,resMid,resSen,resLead];
+  const aiCostPerRole=senResumes.map(r=>calcAiCostPerRole(r,filterP,srcP,engP,schedP,recP,assessP,i1,o1,i5,o5));
+
+  // 10A
+  const cpCostTb=document.getElementById('cpCostBody');cpCostTb.innerHTML='';
+  SEN_BANDS.forEach((b,i)=>{
+    cpCostTb.innerHTML+=`<tr><td>${b}</td><td class="tr">${fmt(senResumes[i])}</td><td class="tr" style="color:#82b1ff;font-weight:600">$${aiCostPerRole[i].toFixed(4)}</td><td class="tr" style="color:#82b1ff;font-weight:600">${fInr(aiCostPerRole[i]*usdInr)}</td></tr>`;
+  });
+
+  // 10B
+  const growthFee=v('growthFee');
+  const growthMaxRoles=8;
+  const subPerRole=growthFee/growthMaxRoles;
+  const cpLadderTb=document.getElementById('cpLadderBody');cpLadderTb.innerHTML='';
+  SEN_BANDS.forEach((b,i)=>{
+    const ac=aiCostPerRole[i];
+    const list=ac*3,sell=ac*2;
+    const mul=ac>0?subPerRole/ac:0;
+    const mulColor=mul>10?'#ff5252':mul>5?'#ff9800':'#69f0ae';
+    cpLadderTb.innerHTML+=`<tr>
+      <td>${b}</td>
+      <td class="tr">$${ac.toFixed(4)}</td>
+      <td class="tr" style="color:#ffcc80">$${list.toFixed(2)}</td>
+      <td class="tr" style="color:#ffcc80">${fInr(list*usdInr)}</td>
+      <td class="tr" style="color:#69f0ae">$${sell.toFixed(2)}</td>
+      <td class="tr" style="color:#69f0ae">${fInr(sell*usdInr)}</td>
+      <td class="tr" style="color:#82b1ff">$${subPerRole.toFixed(2)}</td>
+      <td class="tr" style="color:${mulColor};font-weight:700">${mul.toFixed(0)}×</td>
+    </tr>`;
+  });
+
+  // 10C summary
+  const totalAiAtGrowth=aiCostPerRole.reduce((s,c,i)=>s+c*(senResumes[i]/avgRes*growthMaxRoles/4),0)*2;
+  const cpRevGrowth=totalAiAtGrowth*2;
+  document.getElementById('cpRevSummary').textContent='~$'+cpRevGrowth.toFixed(0);
+  document.getElementById('cpWeightedNote').textContent=fmt(wtAvg)+' resumes/role';
+  document.getElementById('cpOverstate').textContent=(2000/Math.max(1,wtAvg)).toFixed(1);
+}
+
+recalc();
+</script>
+</body>
+</html>
